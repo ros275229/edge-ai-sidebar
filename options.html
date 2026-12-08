@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 侧边栏 · 设置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="head">
+        <h1>AI 侧边栏 · 设置</h1>
+        <p class="sub">
+          配置一个 OpenAI 兼容的模型接口，请求形如 <code>POST {baseUrl}/chat/completions</code>，使用 SSE 流式返回。
+        </p>
+      </header>
+
+      <form id="form" novalidate>
+        <section class="card">
+          <div class="field">
+            <label class="label" for="baseUrl">接口地址（Base URL）</label>
+            <input id="baseUrl" type="url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false" />
+            <p class="hint">只填到 <code>/v1</code> 即可，程序会自动拼接 <code>/chat/completions</code>；必须是 http:// 或 https:// 地址。</p>
+            <p class="error" id="baseUrlError" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="apiKey">API Key</label>
+            <div class="key-row">
+              <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+              <button type="button" id="toggleKey" class="btn ghost" aria-pressed="false">显示</button>
+            </div>
+            <p class="hint">仅保存在本机 <code>chrome.storage.local</code>，不会上传到除该接口之外的任何地方。留空时请求不带 Authorization 头（适合本地 Ollama / LM Studio 等）。</p>
+            <p class="hint" id="keyMask">当前已保存：（未填写）</p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="model">默认模型</label>
+            <input id="model" type="text" list="modelOptions" placeholder="deepseek-chat" autocomplete="off" spellcheck="false" />
+            <datalist id="modelOptions"></datalist>
+            <div class="model-tools">
+              <button type="button" id="fetchModelsBtn" class="btn ghost">拉取模型列表</button>
+              <span class="hint" id="modelsHint">从 <code>GET {baseUrl}/models</code> 拉取可用模型，填进上面的输入框。</span>
+            </div>
+            <p class="hint">例如 <code>deepseek-chat</code>、<code>gpt-4o-mini</code>、<code>qwen-plus</code>、<code>llama3.1</code>。</p>
+            <p class="hint" id="selectedModelHint">侧边栏面板当前：跟随默认模型</p>
+            <p class="error" id="modelError" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="systemPrompt">系统提示词</label>
+            <textarea id="systemPrompt" rows="5" spellcheck="false"></textarea>
+            <p class="hint">决定助手的角色与回答风格，清空后保存会恢复为内置默认值。</p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="temperature">
+              温度（temperature）：<output id="temperatureValue">0.7</output>
+            </label>
+            <input id="temperature" type="range" min="0" max="2" step="0.1" value="0.7" />
+            <p class="hint">越低越稳定严谨，越高越发散有创意。范围 0 ~ 2。</p>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="saveBtn">保存</button>
+          <button type="button" class="btn" id="testBtn">测试连接</button>
+          <button type="button" class="btn ghost" id="resetBtn">恢复默认</button>
+        </div>
+
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="tips">
+        <h2>使用提示</h2>
+        <ul>
+          <li>任意网页按 <kbd>Alt</kbd> + <kbd>K</kbd>，或点击工具栏的扩展图标，展开 / 收起右侧侧边栏。</li>
+          <li>切换模型：侧边栏输入框下方左侧的模型按钮 → 搜索 / 刷新 / 手动输入模型 ID；选择会立即保存，切换不影响正在生成的那条回答。</li>
+          <li>这里配置的是<b>默认模型</b>；如果面板里手动选择过模型，以面板选择为准（可在面板模型菜单里点「跟随默认模型」恢复）。</li>
+          <li>选中有文字的段落（8 ~ 3000 字）会浮出「解释 / 翻译 / 总结 / 问 AI」气泡。</li>
+          <li>侧边栏顶部「页面」开关开启时，下一条消息会自动附带当前网页正文（最多 8000 字）。</li>
+          <li>会话保存在本机：最多 30 个会话、每会话最多 200 条消息，超出后自动淘汰最早的记录。</li>
+          <li>如果页面是浏览器内置页（<code>edge://</code>、<code>chrome://</code>）或扩展商店，内容脚本无法运行，侧边栏不会出现。</li>
+        </ul>
+      </section>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
